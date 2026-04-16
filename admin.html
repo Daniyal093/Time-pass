@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Time Pass Ubi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #0a0f1e;
+            color: #eef5ff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+        }
+
+        .login-box {
+            background: rgba(15, 25, 45, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid #ff3366;
+            text-align: center;
+        }
+
+        .login-box h2 { margin-bottom: 1.5rem; color: #ff3366; }
+        .login-box input {
+            width: 100%;
+            padding: 0.8rem;
+            margin: 0.8rem 0;
+            background: #1a2538;
+            border: 1px solid #2a3a55;
+            border-radius: 2rem;
+            color: white;
+        }
+        .login-box button {
+            background: #ff3366;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+        .error { color: #ff8866; margin-top: 0.5rem; }
+
+        .admin-dashboard { display: none; }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ff3366;
+        }
+        .admin-header h1 {
+            background: linear-gradient(135deg, #FFD166, #FF3366);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logout-btn {
+            background: #2a3a55;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: rgba(15, 25, 45, 0.7);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid rgba(255,51,102,0.3);
+        }
+        .stat-card h3 { font-size: 2rem; color: #ff3366; }
+
+        .form-section {
+            background: rgba(15, 25, 45, 0.5);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .form-section h2 { margin-bottom: 1rem; color: #ffaa77; }
+
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            flex: 1;
+            padding: 0.7rem;
+            background: #1a2538;
+            border: 1px solid #2a3a55;
+            border-radius: 2rem;
+            color: white;
+        }
+        .form-group textarea { border-radius: 1rem; resize: vertical; font-family: monospace; }
+
+        .method-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #2a3a55;
+            padding-bottom: 0.5rem;
+        }
+        .method-tab {
+            background: none;
+            border: none;
+            padding: 0.5rem 1rem;
+            color: #aaa;
+            cursor: pointer;
+            border-radius: 2rem;
+        }
+        .method-tab.active { background: #ff3366; color: white; }
+        .method-content { display: none; }
+        .method-content.active { display: block; }
+
+        /* Icon Selection Section */
+        .icon-section {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 1rem;
+        }
+        .icon-type-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .icon-type-btn {
+            background: #1a2538;
+            border: 1px solid #2a3a55;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .icon-type-btn.active {
+            background: #ff3366;
+            border-color: #ff3366;
+        }
+        .icon-input-area {
+            display: none;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .icon-input-area.active {
+            display: flex;
+        }
+        .icon-input-area input, .icon-input-area select {
+            padding: 8px 12px;
+            background: #1a2538;
+            border: 1px solid #2a3a55;
+            border-radius: 30px;
+            color: white;
+        }
+        .image-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #1a2538;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid #ff3366;
+        }
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .icon-preview {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #0f172ad9;
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+        }
+        .preview-box {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #1f2a3e, #0e1622);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            border: 2px solid #ff3366;
+            overflow: hidden;
+        }
+        .preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .preview-text { font-size: 0.8rem; opacity: 0.7; }
+
+        .btn-primary {
+            background: #ff3366;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .games-list {
+            background: rgba(15, 25, 45, 0.5);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+        }
+        .game-item {
+            background: #0f172ad9;
+            padding: 1rem;
+            border-radius: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+        }
+        .game-info { flex: 1; }
+        .game-info strong { font-size: 1.1rem; color: #ffaa77; }
+        .game-info small { display: block; opacity: 0.7; font-size: 0.75rem; }
+        .game-icon-preview {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #1a2538;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            overflow: hidden;
+        }
+        .game-icon-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .game-actions { display: flex; gap: 0.5rem; }
+        .edit-btn, .delete-btn {
+            padding: 0.4rem 0.8rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            border: none;
+        }
+        .edit-btn { background: #ffaa33; color: #1a1a2e; }
+        .delete-btn { background: #aa2e4e; color: white; }
+        .made-by { text-align: center; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); color: #ff3366; }
+        .success-msg { background: #00aa55; padding: 0.5rem; border-radius: 2rem; text-align: center; margin-bottom: 1rem; display: none; }
+    </style>
+</head>
+<body>
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <h2>🔐 Admin Login</h2>
+            <input type="email" id="adminEmail" placeholder="Email">
+            <input type="password" id="adminPassword" placeholder="Password">
+            <button id="loginBtn">Login</button>
+            <div id="loginError" class="error"></div>
+        </div>
+    </div>
+
+    <div id="adminDashboard" class="admin-dashboard">
+        <div class="container">
+            <div class="admin-header">
+                <h1>🛠️ Time Pass Ubi - Admin Panel</h1>
+                <button class="logout-btn" id="logoutBtn">🚪 Logout</button>
+            </div>
+            <div id="successMsg" class="success-msg"></div>
+
+            <div class="stats">
+                <div class="stat-card"><h3 id="totalGames">0</h3><p>Total Games</p></div>
+                <div class="stat-card"><h3>🎮</h3><p>Active Games</p></div>
+            </div>
+
+            <div class="form-section">
+                <h2>➕ Add New Game</h2>
+                <div class="method-tabs">
+                    <button class="method-tab active" data-method="url">🔗 URL Link</button>
+                    <button class="method-tab" data-method="code">💻 HTML/JS Code</button>
+                </div>
+
+                <!-- URL Method -->
+                <div id="urlMethod" class="method-content active">
+                    <div class="form-group">
+                        <input type="text" id="gameName" placeholder="Game Title *">
+                        <input type="text" id="gameDesc" placeholder="Short Description">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="gameLink" placeholder="Game URL *">
+                        <input type="text" id="gameEmbed" placeholder="Embed URL (optional)">
+                    </div>
+                </div>
+
+                <!-- Code Method -->
+                <div id="codeMethod" class="method-content">
+                    <div class="form-group">
+                        <input type="text" id="gameNameCode" placeholder="Game Title *">
+                        <input type="text" id="gameDescCode" placeholder="Short Description">
+                    </div>
+                    <div class="form-group">
+                        <textarea id="gameCode" rows="6" placeholder="Paste your HTML/CSS/JS game code here..."></textarea>
+                    </div>
+                </div>
+
+                <!-- ICON SELECTION SECTION WITH IMAGE UPLOAD -->
+                <div class="icon-section">
+                    <h3 style="color: #ffaa77; margin-bottom: 10px;">🎨 Game Icon (Shape/Circle/Image)</h3>
+                    
+                    <div class="icon-type-buttons">
+                        <button class="icon-type-btn active" data-icon-type="emoji">😀 Emoji</button>
+                        <button class="icon-type-btn" data-icon-type="shape">🔷 Shape</button>
+                        <button class="icon-type-btn" data-icon-type="color">🎨 Color Only</button>
+                        <button class="icon-type-btn" data-icon-type="letter">🔤 Letter</button>
+                        <button class="icon-type-btn" data-icon-type="image">🖼️ Custom Image</button>
+                    </div>
+
+                    <!-- Emoji Input -->
+                    <div id="iconInputEmoji" class="icon-input-area active">
+                        <input type="text" id="emojiValue" placeholder="Emoji (🎮, 🐦, 🎯, etc.)" value="🎮">
+                        <select id="emojiColor">
+                            <option value="#ff3366">Red</option>
+                            <option value="#44ff44">Green</option>
+                            <option value="#ffdd44">Yellow</option>
+                            <option value="#4444ff">Blue</option>
+                            <option value="#ff66cc">Pink</option>
+                            <option value="#ffaa33">Orange</option>
+                        </select>
+                    </div>
+
+                    <!-- Shape Input -->
+                    <div id="iconInputShape" class="icon-input-area">
+                        <select id="shapeValue">
+                            <option value="circle">● Circle</option>
+                            <option value="square">■ Square</option>
+                            <option value="star">★ Star</option>
+                            <option value="heart">♥ Heart</option>
+                        </select>
+                        <select id="shapeColor">
+                            <option value="#ff3366">Red</option>
+                            <option value="#44ff44">Green</option>
+                            <option value="#ffdd44">Yellow</option>
+                            <option value="#4444ff">Blue</option>
+                            <option value="#ff66cc">Pink</option>
+                        </select>
+                    </div>
+
+                    <!-- Color Only Input -->
+                    <div id="iconInputColor" class="icon-input-area">
+                        <select id="colorOnlyValue">
+                            <option value="#ff3366">Red</option>
+                            <option value="#44ff44">Green</option>
+                            <option value="#ffdd44">Yellow</option>
+                            <option value="#4444ff">Blue</option>
+                            <option value="#ff66cc">Pink</option>
+                            <option value="#ffaa33">Orange</option>
+                            <option value="#aa66ff">Purple</option>
+                        </select>
+                    </div>
+
+                    <!-- Letter Input -->
+                    <div id="iconInputLetter" class="icon-input-area">
+                        <input type="text" id="letterValue" placeholder="Letter (A, B, C, 1, 2)" maxlength="2" value="A">
+                        <select id="letterColor">
+                            <option value="#ff3366">Red</option>
+                            <option value="#44ff44">Green</option>
+                            <option value="#ffdd44">Yellow</option>
+                            <option value="#4444ff">Blue</option>
+                        </select>
+                    </div>
+
+                    <!-- Image Upload Input -->
+                    <div id="iconInputImage" class="icon-input-area">
+                        <input type="file" id="imageUpload" accept="image/*">
+                        <small style="color: #aaa;">PNG, JPG, GIF (Max 2MB) - Circle shape mein auto fit hoga</small>
+                        <div class="image-preview" id="imagePreview" style="margin-top: 10px;">
+                            <span>No image</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview -->
+                    <div class="icon-preview">
+                        <div class="preview-box" id="iconPreviewBox">
+                            <span id="previewContent">🎮</span>
+                        </div>
+                        <div class="preview-text">⬆️ Icon preview - Circle shape mein aise dikhega</div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="addGameBtn">➕ Add Game</button>
+            </div>
+
+            <div class="games-list">
+                <h2>📋 Manage Games</h2>
+                <div id="gamesListContainer">Loading...</div>
+            </div>
+
+            <div class="made-by">✨ Made by Dani ✨ | Admin Panel v3.0 (With Image Upload)</div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCvKE9CQ7hHNPvGPU5CxmSRlKqknqrj8sI",
+            authDomain: "timepassubi.firebaseapp.com",
+            projectId: "timepassubi",
+            storageBucket: "timepassubi.firebasestorage.app",
+            messagingSenderId: "488218676285",
+            appId: "1:488218676285:web:e9cb49ad057a993483ae54"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        let currentMethod = "url";
+        let gamesArray = [];
+        let currentIconType = "emoji";
+        let uploadedImageUrl = "";
+
+        // DOM Elements
+        const loginPage = document.getElementById("loginPage");
+        const adminDashboard = document.getElementById("adminDashboard");
+        const gamesListContainer = document.getElementById("gamesListContainer");
+        const totalGamesSpan = document.getElementById("totalGames");
+        const successMsg = document.getElementById("successMsg");
+
+        function showMessage(msg, isError = false) {
+            successMsg.style.display = "block";
+            successMsg.style.background = isError ? "#aa2e4e" : "#00aa55";
+            successMsg.textContent = msg;
+            setTimeout(() => successMsg.style.display = "none", 3000);
+        }
+
+        // Icon Type Switching
+        document.querySelectorAll(".icon-type-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".icon-type-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentIconType = btn.getAttribute("data-icon-type");
+                
+                document.querySelectorAll(".icon-input-area").forEach(area => area.classList.remove("active"));
+                document.getElementById(`iconInput${currentIconType.charAt(0).toUpperCase() + currentIconType.slice(1)}`).classList.add("active");
+                
+                updatePreview();
+            });
+        });
+
+        // Image Upload
+        document.getElementById("imageUpload").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            if (file.size > 2 * 1024 * 1024) {
+                showMessage("Image size should be less than 2MB!", true);
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById("imagePreview").innerHTML = `<img src="${event.target.result}" style="width:100%; height:100%; object-fit:cover;">`;
+                document.getElementById("previewContent").innerHTML = `<img src="${event.target.result}" style="width:100%; height:100%; object-fit:cover;">`;
+            };
+            reader.readAsDataURL(file);
+            
+            // Upload to Firebase Storage
+            const storageRef = storage.ref(`game-icons/${Date.now()}_${file.name}`);
+            const uploadTask = await storageRef.put(file);
+            uploadedImageUrl = await storageRef.getDownloadURL();
+            showMessage("✅ Image uploaded successfully!");
+        });
+
+        function updatePreview() {
+            const previewBox = document.getElementById("previewBox");
+            const previewContent = document.getElementById("previewContent");
+            
+            if (currentIconType === "emoji") {
+                const emoji = document.getElementById("emojiValue").value || "🎮";
+                const color = document.getElementById("emojiColor").value;
+                previewContent.innerHTML = emoji;
+                previewContent.style.fontSize = "2.5rem";
+                previewContent.style.background = "transparent";
+                document.getElementById("iconPreviewBox").style.background = color;
+            } else if (currentIconType === "shape") {
+                const shape = document.getElementById("shapeValue").value;
+                const color = document.getElementById("shapeColor").value;
+                const shapes = { circle: "●", square: "■", star: "★", heart: "♥" };
+                previewContent.innerHTML = shapes[shape] || "●";
+                previewContent.style.fontSize = "3rem";
+                document.getElementById("iconPreviewBox").style.background = color;
+            } else if (currentIconType === "color") {
+                const color = document.getElementById("colorOnlyValue").value;
+                previewContent.innerHTML = "🎮";
+                previewContent.style.fontSize = "2rem";
+                document.getElementById("iconPreviewBox").style.background = color;
+            } else if (currentIconType === "letter") {
+                const letter = document.getElementById("letterValue").value || "A";
+                const color = document.getElementById("letterColor").value;
+                previewContent.innerHTML = letter.charAt(0);
+                previewContent.style.fontSize = "2rem";
+                document.getElementById("iconPreviewBox").style.background = color;
+            } else if (currentIconType === "image") {
+                if (uploadedImageUrl) {
+                    previewContent.innerHTML = `<img src="${uploadedImageUrl}" style="width:100%; height:100%; object-fit:cover;">`;
+                } else {
+                    previewContent.innerHTML = "🖼️";
+                }
+                document.getElementById("iconPreviewBox").style.background = "#1f2a3e";
+            }
+        }
+
+        document.getElementById("emojiValue")?.addEventListener("input", updatePreview);
+        document.getElementById("emojiColor")?.addEventListener("change", updatePreview);
+        document.getElementById("shapeValue")?.addEventListener("change", updatePreview);
+        document.getElementById("shapeColor")?.addEventListener("change", updatePreview);
+        document.getElementById("colorOnlyValue")?.addEventListener("change", updatePreview);
+        document.getElementById("letterValue")?.addEventListener("input", updatePreview);
+        document.getElementById("letterColor")?.addEventListener("change", updatePreview);
+
+        // Tab switching
+        document.querySelectorAll(".method-tab").forEach(tab => {
+            tab.addEventListener("click", () => {
+                document.querySelectorAll(".method-tab").forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+                currentMethod = tab.getAttribute("data-method");
+                document.getElementById("urlMethod").classList.toggle("active", currentMethod === "url");
+                document.getElementById("codeMethod").classList.toggle("active", currentMethod === "code");
+            });
+        });
+
+        async function login() {
+            const email = document.getElementById("adminEmail").value;
+            const password = document.getElementById("adminPassword").value;
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                loginPage.style.display = "none";
+                adminDashboard.style.display = "block";
+                loadGames();
+                showMessage("✅ Login successful!");
+            } catch (error) {
+                document.getElementById("loginError").innerHTML = "❌ " + error.message;
+            }
+        }
+
+        async function logout() {
+            await auth.signOut();
+            loginPage.style.display = "flex";
+            adminDashboard.style.display = "none";
+        }
+
+        async function loadGames() {
+            try {
+                const snapshot = await db.collection("games").orderBy("createdAt", "desc").get();
+                gamesArray = [];
+                snapshot.forEach(doc => gamesArray.push({ id: doc.id, ...doc.data() }));
+                renderGamesList();
+                totalGamesSpan.textContent = gamesArray.length;
+            } catch (error) {
+                gamesListContainer.innerHTML = "<div>Error loading games</div>";
+            }
+        }
+
+        function getIconData() {
+            if (currentIconType === "emoji") {
+                return {
+                    type: "emoji",
+                    value: document.getElementById("emojiValue").value || "🎮",
+                    color: document.getElementById("emojiColor").value,
+                    display: document.getElementById("emojiValue").value || "🎮"
+                };
+            } else if (currentIconType === "shape") {
+                const shape = document.getElementById("shapeValue").value;
+                const shapes = { circle: "●", square: "■", star: "★", heart: "♥" };
+                return {
+                    type: "shape",
+                    value: shape,
+                    color: document.getElementById("shapeColor").value,
+                    display: shapes[shape] || "●"
+                };
+            } else if (currentIconType === "color") {
+                return {
+                    type: "color",
+                    value: "color",
+                    color: document.getElementById("colorOnlyValue").value,
+                    display: "🎮"
+                };
+            } else if (currentIconType === "letter") {
+                return {
+                    type: "letter",
+                    value: document.getElementById("letterValue").value || "A",
+                    color: document.getElementById("letterColor").value,
+                    display: (document.getElementById("letterValue").value || "A").charAt(0)
+                };
+            } else {
+                return {
+                    type: "image",
+                    value: uploadedImageUrl || "",
+                    color: "#1f2a3e",
+                    display: "image"
+                };
+            }
+        }
+
+        async function addGame() {
+            const iconData = getIconData();
+            
+            if (currentMethod === "url") {
+                const name = document.getElementById("gameName").value;
+                const desc = document.getElementById("gameDesc").value;
+                const link = document.getElementById("gameLink").value;
+                const embed = document.getElementById("gameEmbed").value;
+                if (!name.trim() || !link.trim()) { showMessage("Title and URL required!", true); return; }
+                await db.collection("games").add({
+                    name, description: desc || "Exciting game!", link, embed: embed || "",
+                    iconType: iconData.type, iconValue: iconData.value, iconColor: iconData.color, iconDisplay: iconData.display,
+                    isCodeGame: false,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                showMessage("✅ Game added!");
+            } else {
+                const name = document.getElementById("gameNameCode").value;
+                const desc = document.getElementById("gameDescCode").value;
+                const code = document.getElementById("gameCode").value;
+                if (!name.trim() || !code.trim()) { showMessage("Title and code required!", true); return; }
+                const encodedCode = btoa(encodeURIComponent(code));
+                await db.collection("games").add({
+                    name, description: desc || "Custom game!", gameCode: encodedCode,
+                    iconType: iconData.type, iconValue: iconData.value, iconColor: iconData.color, iconDisplay: iconData.display,
+                    isCodeGame: true,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                showMessage("✅ Code game added!");
+            }
+            
+            // Clear form
+            document.getElementById("gameName").value = "";
+            document.getElementById("gameDesc").value = "";
+            document.getElementById("gameLink").value = "";
+            document.getElementById("gameEmbed").value = "";
+            document.getElementById("gameNameCode").value = "";
+            document.getElementById("gameDescCode").value = "";
+            document.getElementById("gameCode").value = "";
+            uploadedImageUrl = "";
+            document.getElementById("imagePreview").innerHTML = "<span>No image</span>";
+            document.getElementById("imageUpload").value = "";
+            loadGames();
+        }
+
+        async function deleteGame(id) {
+            if (confirm("Delete this game?")) {
+                await db.collection("games").doc(id).delete();
+                showMessage("✅ Game deleted!");
+                loadGames();
+            }
+        }
+
+        function editGame(game) {
+            // Set icon type based on game data
+            const iconType = game.iconType || "emoji";
+            document.querySelector(`.icon-type-btn[data-icon-type="${iconType}"]`).click();
+            
+            if (iconType === "emoji") {
+                document.getElementById("emojiValue").value = game.iconValue || "🎮";
+                document.getElementById("emojiColor").value = game.iconColor || "#ff3366";
+            } else if (iconType === "shape") {
+                document.getElementById("shapeValue").value = game.iconValue || "circle";
+                document.getElementById("shapeColor").value = game.iconColor || "#ff3366";
+            } else if (iconType === "color") {
+                document.getElementById("colorOnlyValue").value = game.iconColor || "#ff3366";
+            } else if (iconType === "letter") {
+                document.getElementById("letterValue").value = game.iconValue || "A";
+                document.getElementById("letterColor").value = game.iconColor || "#ff3366";
+            }
+            updatePreview();
+            
+            if (game.isCodeGame) {
+                document.querySelector(".method-tab[data-method='code']").click();
+                document.getElementById("gameNameCode").value = game.name;
+                document.getElementById("gameDescCode").value = game.description || "";
+                if (game.gameCode) document.getElementById("gameCode").value = decodeURIComponent(atob(game.gameCode));
+            } else {
+                document.querySelector(".method-tab[data-method='url']").click();
+                document.getElementById("gameName").value = game.name;
+                document.getElementById("gameDesc").value = game.description || "";
+                document.getElementById("gameLink").value = game.link || "";
+                document.getElementById("gameEmbed").value = game.embed || "";
+            }
+            if (confirm("Edit this game? Click OK, modify, then Add Game.")) deleteGame(game.id);
+        }
+
+        function renderGamesList() {
+            if (!gamesArray.length) {
+                gamesListContainer.innerHTML = `<div style="text-align:center; padding:2rem;">No games yet. Add your first game!</div>`;
+                return;
+            }
+            gamesListContainer.innerHTML = gamesArray.map(game => `
+                <div class="game-item">
+                    <div class="game-icon-preview" style="background: ${game.iconColor || '#ff3366'};">${game.iconDisplay === 'image' ? '🖼️' : game.iconDisplay || '🎮'}</div>
+                    <div class="game-info">
+                        <strong>${escapeHtml(game.name)}</strong>
+                        <small>${escapeHtml(game.description || "No description")}</small>
+                        <small>Icon: ${game.iconType || 'emoji'} - ${game.iconValue || '🎮'}</small>
+                    </div>
+                    <div class="game-actions">
+                        <button class="edit-btn" onclick='editGame(${JSON.stringify(game)})'>✏️ Edit</button>
+                        <button class="delete-btn" onclick="deleteGame('${game.id}')">🗑 Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+        loginBtn.addEventListener("click", login);
+        logoutBtn.addEventListener("click", logout);
+        addGameBtn.addEventListener("click", addGame);
+        document.getElementById("adminPassword")?.addEventListener("keypress", e => { if(e.key === "Enter") login(); });
+
+        window.deleteGame = deleteGame;
+        window.editGame = editGame;
+        updatePreview();
+
+        auth.onAuthStateChanged(user => {
+            if (user) { loginPage.style.display = "none"; adminDashboard.style.display = "block"; loadGames(); }
+            else { loginPage.style.display = "flex"; adminDashboard.style.display = "none"; }
+        });
+    </script>
+</body>
+</html>
