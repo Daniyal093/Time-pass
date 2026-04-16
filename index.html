@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Time Pass Ubi | Play Free Games</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            color: #eef5ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #101520; }
+        ::-webkit-scrollbar-thumb { background: #ff3366; border-radius: 12px; }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFD166, #FF3366);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero {
+            text-align: center;
+            margin: 2rem 0 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            background: linear-gradient(145deg, #fff, #ffaa77);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-top: 0.6rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #ff336622;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .games-section {
+            margin: 3rem 0;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .game-card {
+            background: rgba(10, 20, 35, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 1.8rem;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff3366;
+            box-shadow: 0 10px 30px rgba(255,51,102,0.2);
+        }
+
+        /* Game Icon Placeholder - with shape/color/emoji support */
+        .game-img-placeholder {
+            height: 170px;
+            background: linear-gradient(145deg, #1f2a3e, #0e1622);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            border-bottom: 2px solid #ff3366;
+            transition: all 0.3s;
+        }
+
+        .game-info {
+            padding: 1.2rem;
+        }
+
+        .game-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .game-desc {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-bottom: 1rem;
+        }
+
+        .code-badge {
+            background: #ff3366;
+            padding: 0.2rem 0.5rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .play-btn {
+            background: #ff3366;
+            border: none;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .play-btn:hover {
+            background: #ff5c88;
+            transform: scale(0.98);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .made-by {
+            color: #ff3366;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .hero h1 { font-size: 2rem; }
+            .games-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 1.5rem; }
+            .section-title { font-size: 1.3rem; }
+            .game-title { font-size: 1.2rem; }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            grid-column: 1/-1;
+        }
+
+        /* Full Screen Modal */
+        .game-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.2s, opacity 0.2s;
+        }
+
+        .game-modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .game-modal-header {
+            background: #1a1a2e;
+            padding: 0.8rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ff3366;
+            flex-shrink: 0;
+        }
+
+        .game-modal-header h3 {
+            font-size: 1rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 70%;
+        }
+
+        .game-modal-header button {
+            background: #ff3366;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .game-container-full {
+            flex: 1;
+            width: 100%;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+            display: block;
+        }
+
+        .code-game-wrapper {
+            width: 100%;
+            height: 100%;
+            background: white;
+            overflow: auto;
+            position: relative;
+        }
+
+        .code-game-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="navbar">
+        <div class="logo">🎮 TIME PASS | UBI</div>
+    </div>
+
+    <div class="hero">
+        <h1>play, relax, <span style="color:#FF3366">timepass</span></h1>
+        <p>Your ultimate gaming escape — modern, smooth, and ready for action.</p>
+        <div class="badge">⚡ Live Games • Custom Icons • Daily Updated</div>
+    </div>
+
+    <div class="games-section">
+        <h2 class="section-title">🎲 Featured Games</h2>
+        <div class="games-grid" id="gamesGridContainer">
+            <div class="loading">Loading games...</div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 Time Pass Ubi | All rights reserved</p>
+        <p class="made-by">✨ Made by Dani ✨</p>
+    </footer>
+</div>
+
+<!-- Full Screen Game Modal -->
+<div id="gameModal" class="game-modal">
+    <div class="game-modal-header">
+        <h3 id="gameModalTitle">Playing Game</h3>
+        <button id="closeGameModal">✕ Close</button>
+    </div>
+    <div id="gameContainer" class="game-container-full">
+        <iframe id="gameIframe" class="game-iframe" src="about:blank"></iframe>
+        <div id="codeGameWrapper" class="code-game-wrapper" style="display:none;"></div>
+    </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+    // 🔥 APNI FIREBASE CONFIG YAHAN PASTE KARO 🔥
+    const firebaseConfig = {
+        apiKey: "AIzaSyCvKE9CQ7hHNPvGPU5CxmSRlKqknqrj8sI",
+        authDomain: "timepassubi.firebaseapp.com",
+        projectId: "timepassubi",
+        storageBucket: "timepassubi.firebasestorage.app",
+        messagingSenderId: "488218676285",
+        appId: "1:488218676285:web:e9cb49ad057a993483ae54"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let gamesArray = [];
+
+    // Helper: Get icon display with style
+    function getIconStyleAndDisplay(game) {
+        const type = game.iconType || 'emoji';
+        const value = game.iconValue || '🎮';
+        const color = game.iconColor || '#ff3366';
+        
+        let display = '🎮';
+        let bgColor = color;
+        let borderRadius = '50%';
+        let fontSize = '3.5rem';
+        
+        if (type === 'emoji') {
+            display = value;
+            borderRadius = '50%';
+            bgColor = 'linear-gradient(145deg, #1f2a3e, #0e1622)';
+        } else if (type === 'shape') {
+            const shape = (value || 'circle').toLowerCase();
+            if (shape === 'circle') { display = '●'; borderRadius = '50%'; }
+            else if (shape === 'square') { display = '■'; borderRadius = '15px'; }
+            else if (shape === 'star') { display = '★'; borderRadius = '15px'; }
+            else if (shape === 'heart') { display = '♥'; borderRadius = '15px'; }
+            else { display = '●'; borderRadius = '50%'; }
+            fontSize = '4rem';
+        } else if (type === 'color') {
+            display = '🎮';
+            borderRadius = '20px';
+        } else if (type === 'letter') {
+            display = (value && value[0]) || 'A';
+            fontSize = '3rem';
+            borderRadius = '20px';
+        }
+        
+        return { display, bgColor, borderRadius, fontSize };
+    }
+
+    async function loadGames() {
+        const grid = document.getElementById("gamesGridContainer");
+        grid.innerHTML = '<div class="loading">🎮 Loading games from cloud...</div>';
+        
+        try {
+            const snapshot = await db.collection("games").orderBy("createdAt", "desc").get();
+            
+            if (snapshot.empty) {
+                grid.innerHTML = '<div class="loading">🎮 No games yet! Check back soon.</div>';
+                return;
+            }
+            
+            gamesArray = [];
+            snapshot.forEach(doc => {
+                gamesArray.push({ id: doc.id, ...doc.data() });
+            });
+            
+            renderGames();
+        } catch (error) {
+            console.error("Error loading games:", error);
+            grid.innerHTML = '<div class="loading">❌ Error loading games. Please refresh.</div>';
+        }
+    }
+
+    function renderGames() {
+        const grid = document.getElementById("gamesGridContainer");
+        
+        grid.innerHTML = gamesArray.map(game => {
+            const icon = getIconStyleAndDisplay(game);
+            return `
+            <div class="game-card">
+                <div class="game-img-placeholder" style="background: ${icon.bgColor}; display: flex; align-items: center; justify-content: center; border-radius: ${icon.borderRadius === '50%' ? '50%' : '20px'}; margin: 20px auto; width: 100px; height: 100px; font-size: ${icon.fontSize}; color: white; border: 2px solid #ff3366;">
+                    ${icon.display}
+                </div>
+                <div class="game-info">
+                    <div class="game-title">
+                        ${escapeHtml(game.name)}
+                        ${game.isCodeGame ? '<span class="code-badge">📝 Custom Code</span>' : ''}
+                    </div>
+                    <div class="game-desc">${escapeHtml(game.description || "Exciting game!")}</div>
+                    <button class="play-btn" data-id="${game.id}">▶ Play Now</button>
+                </div>
+            </div>
+        `}).join('');
+        
+        document.querySelectorAll('.play-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const gameId = btn.getAttribute('data-id');
+                const game = gamesArray.find(g => g.id === gameId);
+                if (game) {
+                    playGame(game);
+                }
+            });
+        });
+    }
+
+    function playGame(game) {
+        const modal = document.getElementById("gameModal");
+        const iframe = document.getElementById("gameIframe");
+        const codeWrapper = document.getElementById("codeGameWrapper");
+        const title = document.getElementById("gameModalTitle");
+        
+        title.textContent = `🎮 Playing: ${game.name}`;
+        
+        // Reset everything
+        iframe.style.display = "none";
+        codeWrapper.style.display = "none";
+        iframe.src = "about:blank";
+        codeWrapper.innerHTML = "";
+        
+        if (game.isCodeGame && game.gameCode) {
+            codeWrapper.style.display = "block";
+            try {
+                let decodedCode = decodeURIComponent(atob(game.gameCode));
+                const sandboxIframe = document.createElement("iframe");
+                sandboxIframe.style.width = "100%";
+                sandboxIframe.style.height = "100%";
+                sandboxIframe.style.border = "none";
+                sandboxIframe.sandbox = "allow-same-origin allow-scripts allow-popups allow-forms allow-modals";
+                codeWrapper.appendChild(sandboxIframe);
+                const iframeDoc = sandboxIframe.contentWindow.document;
+                iframeDoc.open();
+                iframeDoc.write(decodedCode);
+                iframeDoc.close();
+            } catch (e) {
+                codeWrapper.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; height:100%; background:#1a1a2e; color:white; text-align:center; padding:2rem;">
+                    <div><h3>❌ Error Loading Game</h3><p>${e.message}</p></div>
+                </div>`;
+            }
+        } else {
+            iframe.style.display = "block";
+            let gameUrl = game.embed || game.link;
+            if (!gameUrl || gameUrl === "") gameUrl = "about:blank";
+            iframe.src = gameUrl;
+        }
+        
+        modal.classList.add("active");
+        document.body.style.overflow = "hidden";
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Close modal
+    document.getElementById("closeGameModal")?.addEventListener("click", () => {
+        const modal = document.getElementById("gameModal");
+        const iframe = document.getElementById("gameIframe");
+        const codeWrapper = document.getElementById("codeGameWrapper");
+        iframe.src = "about:blank";
+        codeWrapper.innerHTML = "";
+        modal.classList.remove("active");
+        document.body.style.overflow = "";
+    });
+
+    // Close on escape key
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            const modal = document.getElementById("gameModal");
+            if (modal.classList.contains("active")) {
+                document.getElementById("closeGameModal")?.click();
+            }
+        }
+    });
+
+    // Load games on page load
+    loadGames();
+</script>
+</body>
+</html>
